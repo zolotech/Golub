@@ -1,0 +1,276 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id              String    @id @default(cuid())
+  slug            String?   @unique
+  displayName     String?
+  bio             String?
+  xHandle         String?
+  discordUsername String?
+  avatarUrl       String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  lastLoginAt     DateTime?
+
+  wallets             Wallet[]
+  links               ProfileLink[]
+  sessions            Session[]
+  progress            Progress[]
+  examAttempts        ExamAttempt[]
+  gameProgress        GameProgress?
+  gameClaims          GameClaim[]
+  gameBattles         GameBattle[]
+  battleLoadout       BattleLoadout?
+  battleCardMasteries BattleCardMastery[]
+  battlePurchases     BattlePurchase[]
+  arcadeRuns          ArcadeRun[]
+  arcadeBests         ArcadeBest[]
+}
+
+model GameProgress {
+  id                 String    @id @default(cuid())
+  xp                 Int       @default(0)
+  currentStreak      Int       @default(0)
+  longestStreak      Int       @default(0)
+  totalClaims        Int       @default(0)
+  lastClaimDay       DateTime?
+  battlePoints       Int       @default(0)
+  battlePointsEarned Int       @default(0)
+  battleWins         Int       @default(0)
+  battleLosses       Int       @default(0)
+  lastBattleDay      DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique
+}
+
+model GameBattle {
+  id                String   @id @default(cuid())
+  battleDay         DateTime
+  cardKey           String
+  cardName          String
+  cardCollection    String
+  cardPower         Int
+  abilityName       String
+  enemyId           String
+  enemyName         String
+  enemyPower        Int
+  didWin            Boolean
+  cardRoll          Int
+  enemyRoll         Int
+  damageDealt       Int
+  damageTaken       Int
+  xpReward          Int
+  leaderboardPoints Int
+  battleVersion     Int      @default(1)
+  status            String   @default("COMPLETE")
+  squadKeys         Json?
+  combatState       Json?
+  rewardsGranted    Boolean  @default(true)
+  difficulty        String   @default("VETERAN")
+  masteryXpReward   Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @default(now()) @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@unique([userId, battleDay])
+  @@index([battleDay])
+  @@index([userId, createdAt])
+}
+
+model BattleLoadout {
+  id        String   @id @default(cuid())
+  name      String   @default("Main Squad")
+  cardKeys  String[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String @unique
+}
+
+model BattleCardMastery {
+  id        String   @id @default(cuid())
+  cardKey   String
+  xp        Int      @default(0)
+  battles   Int      @default(0)
+  wins      Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@unique([userId, cardKey])
+  @@index([userId, xp])
+}
+
+model BattlePurchase {
+  id        String   @id @default(cuid())
+  itemId    String
+  itemName  String
+  cost      Int
+  cardKey   String?
+  masteryXp Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@index([userId, createdAt])
+}
+
+model ArcadeRun {
+  id         String    @id @default(cuid())
+  game       String
+  score      Int?
+  distance   Int?
+  poop       Int?
+  gateways   Int?
+  metrics    Json?
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@index([userId, game, startedAt])
+  @@index([game, finishedAt])
+}
+
+model ArcadeBest {
+  id        String   @id @default(cuid())
+  game      String
+  score     Int
+  distance  Int
+  poop      Int
+  gateways  Int
+  metrics   Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@unique([userId, game])
+  @@index([game, score])
+}
+
+model GameClaim {
+  id        String   @id @default(cuid())
+  claimDay  DateTime
+  rewardXp  Int
+  streak    Int
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@unique([userId, claimDay])
+  @@index([claimDay])
+}
+
+model Wallet {
+  id         String        @id @default(cuid())
+  network    WalletNetwork
+  address    String
+  label      String?
+  isPrimary  Boolean       @default(false)
+  verifiedAt DateTime      @default(now())
+  createdAt  DateTime      @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@unique([network, address])
+  @@index([userId])
+}
+
+model ProfileLink {
+  id        String   @id @default(cuid())
+  label     String?
+  url       String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@index([userId, sortOrder])
+}
+
+model Session {
+  id        String     @id @default(cuid())
+  jti       String     @unique
+  tier      AccessTier
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime   @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+}
+
+model Progress {
+  id          String         @id @default(cuid())
+  lessonId    String
+  status      ProgressStatus @default(NOT_STARTED)
+  completedAt DateTime?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  @@unique([userId, lessonId])
+}
+
+model ExamAttempt {
+  id          String    @id @default(cuid())
+  examId      String
+  score       Int?
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  event     String
+  wallet    String?
+  ip        String?
+  userAgent String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+}
+
+enum AccessTier {
+  NONE
+  HOLDER
+}
+
+enum ProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum WalletNetwork {
+  EVM
+  SOLANA
+}

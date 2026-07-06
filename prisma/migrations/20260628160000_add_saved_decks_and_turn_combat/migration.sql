@@ -1,0 +1,22 @@
+ALTER TABLE "GameBattle"
+ADD COLUMN "battleVersion" INTEGER NOT NULL DEFAULT 1,
+ADD COLUMN "status" TEXT NOT NULL DEFAULT 'COMPLETE',
+ADD COLUMN "squadKeys" JSONB,
+ADD COLUMN "combatState" JSONB,
+ADD COLUMN "rewardsGranted" BOOLEAN NOT NULL DEFAULT true,
+ADD COLUMN "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+CREATE TABLE "BattleLoadout" (
+    "id" TEXT NOT NULL,
+    "name" TEXT NOT NULL DEFAULT 'Main Squad',
+    "cardKeys" TEXT[] NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    "userId" TEXT NOT NULL,
+    CONSTRAINT "BattleLoadout_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "BattleLoadout_userId_key" ON "BattleLoadout"("userId");
+
+ALTER TABLE "BattleLoadout"
+ADD CONSTRAINT "BattleLoadout_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

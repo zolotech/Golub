@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 96" role="img" aria-labelledby="title">
+  <title id="title">Golub</title>
+  <rect width="96" height="96" rx="22" fill="#2563eb"/>
+  <path d="M24 50c0-18 11-30 28-30 9 0 17 3 23 9L64 41c-3-3-7-5-12-5-8 0-13 6-13 14s5 14 14 14c3 0 6-1 9-2v-6H50V43h28v28c-7 6-16 9-26 9-17 0-28-12-28-30Z" fill="#fff"/>
+  <text x="120" y="65" fill="#f8fafc" font-family="system-ui, sans-serif" font-size="52" font-weight="800">Golub</text>
+</svg>

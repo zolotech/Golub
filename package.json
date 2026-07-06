@@ -1,0 +1,53 @@
+{
+  "name": "golubiro-nft-hub",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "test:arcade": "tsx --test src/lib/bourey-leaderboard.test.ts",
+    "test:poop-man": "tsx --test src/lib/poop-man-leaderboard.test.ts",
+    "test:profile": "tsx --test src/lib/profile-input.test.ts",
+    "test:battle": "tsx --test src/lib/battle-engine.test.ts src/lib/battle-card-rarity.test.ts",
+    "start": "next start",
+    "lint": "next lint",
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "node --env-file=.env.local ./node_modules/prisma/build/index.js migrate deploy",
+    "prisma:studio": "node --env-file=.env.local ./node_modules/prisma/build/index.js studio",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^6.19.3",
+    "@prisma/client": "6.19.3",
+    "@rainbow-me/rainbowkit": "^2.2.5",
+    "@react-native-async-storage/async-storage": "^1.24.0",
+    "@tanstack/react-query": "^5.77.0",
+    "bs58": "^6.0.0",
+    "ioredis": "^5.6.1",
+    "jose": "^6.0.11",
+    "next": "^15.3.2",
+    "pg": "^8.22.0",
+    "pino-pretty": "^13.1.3",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "siwe": "^3.0.0",
+    "tweetnacl": "^1.0.3",
+    "viem": "^2.29.3",
+    "wagmi": "^2.16.7",
+    "zod": "^3.25.20"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.21",
+    "@types/pg": "^8.20.0",
+    "@types/react": "^19.1.6",
+    "@types/react-dom": "^19.1.5",
+    "eslint": "^9.27.0",
+    "eslint-config-next": "^15.3.2",
+    "prisma": "6.19.3",
+    "tsx": "^4.22.4",
+    "typescript": "^5.8.3"
+  }
+}
